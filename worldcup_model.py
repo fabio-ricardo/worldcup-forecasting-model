@@ -21,8 +21,9 @@ NO knockout-stage result is ever used as a model input. Knockout matches are
 simulated from frozen pre-knockout ratings.
 
 Usage:
-    python worldcup_model.py            # runs all backtests + 2026 prediction
+    python worldcup_model.py            # 2026 prediction
     python worldcup_model.py --sims 300000
+    python backtests.py                 # reproduce 1986-2022 validation
 
 License: MIT (see LICENSE). Data sources documented in README.md.
 """
@@ -101,8 +102,16 @@ def build_ratings(teams, weights, has_priors=True):
 
     if has_priors:
         rank = zscore({t: -teams[t][6] for t in names})
-        value = zscore({t: math.log(teams[t][5]) for t in names})
-        att = {t: (w["w_rank"] * rank[t] + w["w_value"] * value[t]
+        has_value = all(teams[t][5] > 0 for t in names)
+        if has_value:
+            value = zscore({t: math.log(teams[t][5]) for t in names})
+            rank_w, value_w = w["w_rank"], w["w_value"]
+        else:
+            # ranking exists but squad-value data does not (pre ~2008):
+            # fold the value weight into ranking, keep all other terms identical.
+            value = {t: 0.0 for t in names}
+            rank_w, value_w = w["w_rank"] + w["w_value"], 0.0
+        att = {t: (rank_w * rank[t] + value_w * value[t]
                    + w["w_xg"] * xgf[t] + w["w_goals"] * gf[t]
                    + w["w_star"] * star[t]) for t in names}
     else:

@@ -22,6 +22,7 @@ simulated from frozen pre-knockout ratings.
 ```bash
 python worldcup_model.py              # 2026 prediction, 300k simulations
 python worldcup_model.py --sims 50000 # faster, lower precision
+python backtests.py                   # reproduce 1986-2022 validation tables
 ```
 
 No third-party dependencies are required (standard library only). Tested on Python 3.8+.
@@ -76,6 +77,7 @@ documented shot volume and territorial dominance, as described in the paper.
 ## Files
 
 - `worldcup_model.py` — the model, match engine, and the 2026 dataset/bracket.
+- `backtests.py` — historical datasets (1986-2022) and validation runner; reproduces the paper's tables.
 - `LICENSE` — MIT License.
 - `requirements.txt` — (empty; standard library only).
 
