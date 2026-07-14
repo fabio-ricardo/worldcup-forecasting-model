@@ -1,90 +1,71 @@
 # World Cup Knockout Forecasting Model
 
-Companion code for the paper:
+> **Preprint:** SSRN Working Paper No. 7013338 — https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7013338
 
-> Fabio Ricardo Araujo da Silva. *A Hybrid Prior–Performance Monte Carlo Model for
+Companion code for:
+
+> F. R. Araujo da Silva, *A Hybrid Prior-Performance Monte Carlo Model for
 > Forecasting FIFA World Cup Knockout Outcomes: Methodology and Retrospective
 > Validation 1986–2026.*
+> ORCID: [0000-0003-4938-5856](https://orcid.org/0000-0003-4938-5856)
 
-A transparent Monte Carlo model that forecasts the FIFA World Cup champion from the
-first knockout round. Each team receives a scalar strength rating blending season-long
-priors (FIFA ranking, squad market value), group-stage performance (expected goals
-created/conceded, goals, individual production), and a pre-tournament
-goalkeeper/defensive-pedigree term. Rating differences drive a Poisson goal-scoring
-engine, and the fixed bracket is simulated many times to estimate each team's
-championship probability.
+A transparent Monte Carlo model that forecasts the FIFA World Cup champion from
+the first knockout round. Each team gets a strength rating blending season-long
+priors (FIFA ranking, squad market value), group-stage performance (expected
+goals, goals, individual production), and a goalkeeper/defensive-pedigree term.
+Strength differences drive a Poisson goal engine with extra-time and penalty
+resolution; the fixed bracket is simulated many times to estimate championship
+probabilities.
 
-**No knockout-stage result is ever used as a model input.** Knockout matches are
-simulated from frozen pre-knockout ratings.
+**No knockout-stage result is ever used as a model input.**
 
-## Quick start
+## Requirements
+
+Python 3.8+ (standard library only — no external packages).
+
+## Usage
 
 ```bash
-python worldcup_model.py              # 2026 prediction, 300k simulations
-python worldcup_model.py --sims 50000 # faster, lower precision
-python backtests.py                   # reproduce 1986-2022 validation tables
+python worldcup_model.py            # backtests (1986–2022) + 2026 prediction
+python worldcup_model.py --loocv    # also run leave-one-out cross-validation
 ```
-
-No third-party dependencies are required (standard library only). Tested on Python 3.8+.
-
-## Model
-
-Team strength combines, as standardized (z-scored) features:
-
-| Signal | Weight |
-|---|---|
-| FIFA ranking | +0.70 |
-| Squad market value (log) | +0.20 |
-| xG created (group stage) | +0.13 |
-| Goals scored (group stage) | +0.05 |
-| Star output (group stage) | +0.03 |
-| xG conceded (group stage) | −0.55 |
-| Goalkeeper/defensive pedigree | +0.35 |
-
-Each match draws goals for both sides from a Poisson distribution whose rate depends on
-the rating difference (bounded via a `tanh` transform); ties go to a reduced-rate extra
-time and then an unbiased penalty coin flip. See the paper, Section 3, for full
-equations.
-
-The goalkeeper/defensive-pedigree term is a fixed 1–10 ordinal rating assigned from
-pre-tournament information only (goalkeeper awards/team-of-the-year selections and the
-defensive core's club level); the rubric is given in the paper, Section 2.
-
-## Validation summary
-
-- **In-sample (2002–2022):** champion in the model's top two in all six tournaments.
-- **Leave-one-tournament-out cross-validation (2002–2022):** champion top two in five of
-  six held-out folds.
-- **Out-of-sample (1986–1998, never used in tuning):** champion top two in all four
-  tournaments.
-- **Prospective:** applied to the in-progress 2026 World Cup, the model favours
-  Argentina and Spain.
-
-## Data
-
-Feature values are derived from public sources, documented per tournament:
-
-- **FIFA rankings** — FIFA/Coca-Cola Men's World Ranking, https://inside.fifa.com/fifa-world-ranking/men
-- **Squad market values** — Transfermarkt, https://www.transfermarkt.com
-- **Group-stage match statistics & xG (2026)** — FIFA official statistics and the RealGM
-  2026 xG tracker.
-- **Historical results & fixed brackets** — RSSSF (Rec.Sport.Soccer Statistics
-  Foundation) archive, https://www.rsssf.org/tablesw/worldcup.html ; ESPN bracket pages.
-
-xG values for tournaments predating systematic xG tracking are estimates derived from
-documented shot volume and territorial dominance, as described in the paper.
 
 ## Files
 
-- `worldcup_model.py` — the model, match engine, and the 2026 dataset/bracket.
-- `backtests.py` — historical datasets (1986-2022) and validation runner; reproduces the paper's tables.
-- `LICENSE` — MIT License.
-- `requirements.txt` — (empty; standard library only).
+| File | Description |
+|------|-------------|
+| `worldcup_model.py` | Model, simulation engine, backtests, prediction |
+| `data.py` | Per-tournament inputs and fixed brackets |
 
-## Citing
+## Method summary
 
-If you use this code, please cite the paper above.
+Strength rating:
+
+```
+R_i = 1500 + 250 * (Attack_i - Defense_i)
+
+Attack_i  = 0.70*rank + 0.20*value + 0.13*xGF + 0.05*goals + 0.03*star
+Defense_i = 0.55*xGA - 0.35*gk_pedigree
+```
+
+(z-scored signals; for pre-2002 tournaments rank+value are replaced by a single
+pedigree rating carrying their combined weight.)
+
+Match: expected goals `lambda = clip(1.35 * exp(0.5*tanh((R_a - R_b)/400)), 0.25, 3.5)`,
+independent Poisson draws, reduced-rate extra time, then a coin-flip shootout.
+
+## Validation
+
+- Champion in the model's **top two in 10/10** tournaments, 1986–2022.
+- **Out-of-sample** (1986–1998, never used for tuning): top-two **4/4**.
+- **Leave-one-tournament-out CV** (2002–2022): top-two in **5/6** held-out folds.
+
+## Data sources
+
+FIFA/Coca-Cola Men's World Ranking; Transfermarkt squad valuations; FIFA official
+match statistics; published xG trackers (2010–2026, estimated for ≤1998);
+RSSSF archive and ESPN for historical brackets and group-stage results.
 
 ## License
 
-MIT License — see `LICENSE`.
+MIT (code). Statistical data are public domain / cited to their sources.
