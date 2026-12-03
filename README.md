@@ -1,71 +1,55 @@
-# World Cup Knockout Forecasting Model
-
-> **Preprint:** SSRN Working Paper No. 7013338 — https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7013338
+# World Cup knockout forecasting: a leakage-free evaluation
 
 Companion code for:
 
-> F. R. Araujo da Silva, *A Hybrid Prior-Performance Monte Carlo Model for
-> Forecasting FIFA World Cup Knockout Outcomes: Methodology and Retrospective
-> Validation 1986–2026.*
-> ORCID: [0000-0003-4938-5856](https://orcid.org/0000-0003-4938-5856)
+> Araujo da Silva, F. R. *Does group-stage form predict FIFA World Cup knockout outcomes? A leakage-free, nested evaluation of a hybrid prior–performance model, 1986–2026.* Revised manuscript, Wharton Sports Analytics Research Journal.
+>
+> Earlier version: SSRN Working Paper No. 7013338, https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7013338
 
-A transparent Monte Carlo model that forecasts the FIFA World Cup champion from
-the first knockout round. Each team gets a strength rating blending season-long
-priors (FIFA ranking, squad market value), group-stage performance (expected
-goals, goals, individual production), and a goalkeeper/defensive-pedigree term.
-Strength differences drive a Poisson goal engine with extra-time and penalty
-resolution; the fixed bracket is simulated many times to estimate championship
-probabilities.
+## Question
 
-**No knockout-stage result is ever used as a model input.**
+At the end of a World Cup group stage, do group-stage results improve forecasts of the knockout stage beyond pre-tournament team strength? If so, by how much?
 
-## Requirements
+## Headline results
 
-Python 3.8+ (standard library only — no external packages).
+| Model (out-of-sample) | Log loss 1986–2022 (150 matches) | Log loss 2026 (31 matches) |
+|---|---|---|
+| Coin flip | 0.693 | 0.693 |
+| Elo, pre-tournament | 0.614 | 0.448 |
+| Elo, updated through group stage | 0.588 | 0.450 |
+| Nested hybrid (selected by inner CV) | 0.585 | 0.464 |
+| Original v1 specification\* | 0.514 | 0.439 |
 
-## Usage
+\*Inputs were compiled by hand with the outcomes known, so the 1986–2022 figure is not out-of-sample. See the paper, Section 3.4.
+
+## Design
+
+- **Data.** Every input is derived by code from the public international results archive (`martj42/international_results`, pinned to commit `ca84241`). The archive includes penalty shootouts. World Cup knockout matches from 1986 to 2022 were cross-checked against the Fjelstul World Cup Database.
+- **Strength.** World Football Elo (eloratings.net constants: K = 60/50/40/30/20, home advantage 100, goal-difference multiplier), never tuned.
+- **Group-stage features.** These are the Elo change during the group stage, group goal difference, and goals scored above or conceded below a Poisson expectation. The Poisson expectation is fitted on the 8 years before each tournament.
+- **Evaluation.** Forward chaining across 11 World Cups. For each test World Cup, feature selection (inner leave-one-edition-out CV on log loss) and every coefficient are refitted using only tournament editions that ended before its knockout stage began. Forecasts are frozen at the end of the group stage.
+- **Scores.** Log loss and Brier score on every knockout match, plus the log score of the actual champion. Champion probabilities are computed exactly over the fixed bracket, which equals the Monte Carlo limit. Uncertainty comes from a tournament-level bootstrap.
+
+## Reproduce
 
 ```bash
-python worldcup_model.py            # backtests (1986–2022) + 2026 prediction
-python worldcup_model.py --loocv    # also run leave-one-out cross-validation
+pip install -r requirements.txt
+./run_all.sh          # ~1 minute; writes out/ and fig/
 ```
 
 ## Files
 
-| File | Description |
-|------|-------------|
-| `worldcup_model.py` | Model, simulation engine, backtests, prediction |
-| `data.py` | Per-tournament inputs and fixed brackets |
+- `pipeline.py`: Elo pass, tournament parsing and validation, group-stage features.
+- `evaluate.py`: nested forward-chaining evaluation, benchmarks, exact bracket probabilities, and exact scoring of the original model.
+- `summarize.py`: tables, bootstrap intervals and calibration (`out/summary.txt`).
+- `figures.py`: paper figures (`fig/`).
+- `out/`: forecasts for every match and model, champion forecasts, and the selected features and coefficients for each window (`selection_log.json`).
+- `original_v1/`: the original submission's code and hand-compiled inputs, kept unchanged for transparency.
 
-## Method summary
+## Note on the original version
 
-Strength rating:
-
-```
-R_i = 1500 + 250 * (Attack_i - Defense_i)
-
-Attack_i  = 0.70*rank + 0.20*value + 0.13*xGF + 0.05*goals + 0.03*star
-Defense_i = 0.55*xGA - 0.35*gk_pedigree
-```
-
-(z-scored signals; for pre-2002 tournaments rank+value are replaced by a single
-pedigree rating carrying their combined weight.)
-
-Match: expected goals `lambda = clip(1.35 * exp(0.5*tanh((R_a - R_b)/400)), 0.25, 3.5)`,
-independent Poisson draws, reduced-rate extra time, then a coin-flip shootout.
-
-## Validation
-
-- Champion in the model's **top two in 10/10** tournaments, 1986–2022.
-- **Out-of-sample** (1986–1998, never used for tuning): top-two **4/4**.
-- **Leave-one-tournament-out CV** (2002–2022): top-two in **5/6** held-out folds.
-
-## Data sources
-
-FIFA/Coca-Cola Men's World Ranking; Transfermarkt squad valuations; FIFA official
-match statistics; published xG trackers (2010–2026, estimated for ≤1998);
-RSSSF archive and ESPN for historical brackets and group-stage results.
+The first version of this repository reported that the champion ranked in the model's top two in every World Cup from 1986 to 2022. That result depended on hand-compiled inputs that cannot be audited for look-ahead: estimated xG for tournaments before tracking existed, and 1–10 pedigree and goalkeeper ratings. Its weights were also tuned on the evaluation tournaments. Under proper scoring, the original model's advantage over Elo disappears in the prospective 2026 tournament. Its 2026 run also paired the round-of-32 winners incorrectly. The revised study replaces it entirely.
 
 ## License
 
-MIT (code). Statistical data are public domain / cited to their sources.
+MIT. See `LICENSE`.

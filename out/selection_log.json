@@ -1,0 +1,280 @@
+[
+ {
+  "test": "FIFA World Cup 1986",
+  "n_train_editions": 13,
+  "n_train_matches": 43,
+  "selected": "Elo+dElo",
+  "coef": [
+   1.081,
+   0.657
+  ],
+  "full_coef": [
+   1.138,
+   0.283,
+   0.039,
+   0.23
+  ],
+  "cv": {
+   "Elo": 0.6631,
+   "Elo+dElo": 0.6565,
+   "Elo+GD": 0.6704,
+   "Elo+Att": 0.6572,
+   "Elo+Def": 0.6726,
+   "Elo+Att+Def": 0.672,
+   "Elo+Att+Def+dElo": 0.6771
+  }
+ },
+ {
+  "test": "FIFA World Cup 1990",
+  "n_train_editions": 18,
+  "n_train_matches": 70,
+  "selected": "Elo+dElo",
+  "coef": [
+   0.787,
+   0.786
+  ],
+  "full_coef": [
+   0.789,
+   0.25,
+   -0.092,
+   0.408
+  ],
+  "cv": {
+   "Elo": 0.6789,
+   "Elo+dElo": 0.6663,
+   "Elo+GD": 0.6736,
+   "Elo+Att": 0.6668,
+   "Elo+Def": 0.6849,
+   "Elo+Att+Def": 0.6752,
+   "Elo+Att+Def+dElo": 0.6769
+  }
+ },
+ {
+  "test": "FIFA World Cup 1994",
+  "n_train_editions": 25,
+  "n_train_matches": 115,
+  "selected": "Elo+dElo",
+  "coef": [
+   0.9,
+   0.956
+  ],
+  "full_coef": [
+   0.955,
+   0.283,
+   0.197,
+   0.318
+  ],
+  "cv": {
+   "Elo": 0.6616,
+   "Elo+dElo": 0.6487,
+   "Elo+GD": 0.6538,
+   "Elo+Att": 0.6505,
+   "Elo+Def": 0.6662,
+   "Elo+Att+Def": 0.654,
+   "Elo+Att+Def+dElo": 0.6555
+  }
+ },
+ {
+  "test": "FIFA World Cup 1998",
+  "n_train_editions": 33,
+  "n_train_matches": 171,
+  "selected": "Elo+dElo",
+  "coef": [
+   0.864,
+   1.283
+  ],
+  "full_coef": [
+   0.944,
+   0.327,
+   0.424,
+   0.344
+  ],
+  "cv": {
+   "Elo": 0.654,
+   "Elo+dElo": 0.6339,
+   "Elo+GD": 0.6362,
+   "Elo+Att": 0.6427,
+   "Elo+Def": 0.6502,
+   "Elo+Att+Def": 0.6348,
+   "Elo+Att+Def+dElo": 0.6362
+  }
+ },
+ {
+  "test": "FIFA World Cup 2002",
+  "n_train_editions": 44,
+  "n_train_matches": 248,
+  "selected": "Elo+GD",
+  "coef": [
+   0.682,
+   0.345
+  ],
+  "full_coef": [
+   1.065,
+   0.398,
+   0.383,
+   -0.073
+  ],
+  "cv": {
+   "Elo": 0.6358,
+   "Elo+dElo": 0.6255,
+   "Elo+GD": 0.6211,
+   "Elo+Att": 0.6254,
+   "Elo+Def": 0.6351,
+   "Elo+Att+Def": 0.6223,
+   "Elo+Att+Def+dElo": 0.6237
+  }
+ },
+ {
+  "test": "FIFA World Cup 2006",
+  "n_train_editions": 54,
+  "n_train_matches": 318,
+  "selected": "Elo+Att+Def+dElo",
+  "coef": [
+   1.083,
+   0.46,
+   0.496,
+   -0.433
+  ],
+  "full_coef": [
+   1.083,
+   0.46,
+   0.496,
+   -0.433
+  ],
+  "cv": {
+   "Elo": 0.6346,
+   "Elo+dElo": 0.6267,
+   "Elo+GD": 0.6207,
+   "Elo+Att": 0.6252,
+   "Elo+Def": 0.6317,
+   "Elo+Att+Def": 0.6192,
+   "Elo+Att+Def+dElo": 0.6191
+  }
+ },
+ {
+  "test": "FIFA World Cup 2010",
+  "n_train_editions": 62,
+  "n_train_matches": 378,
+  "selected": "Elo+GD",
+  "coef": [
+   0.743,
+   0.292
+  ],
+  "full_coef": [
+   1.077,
+   0.352,
+   0.391,
+   -0.256
+  ],
+  "cv": {
+   "Elo": 0.6254,
+   "Elo+dElo": 0.6196,
+   "Elo+GD": 0.6153,
+   "Elo+Att": 0.62,
+   "Elo+Def": 0.624,
+   "Elo+Att+Def": 0.6166,
+   "Elo+Att+Def+dElo": 0.6172
+  }
+ },
+ {
+  "test": "FIFA World Cup 2014",
+  "n_train_editions": 71,
+  "n_train_matches": 445,
+  "selected": "Elo+Att+Def",
+  "coef": [
+   1.078,
+   0.316,
+   0.376
+  ],
+  "full_coef": [
+   1.084,
+   0.386,
+   0.462,
+   -0.387
+  ],
+  "cv": {
+   "Elo": 0.6202,
+   "Elo+dElo": 0.6142,
+   "Elo+GD": 0.6093,
+   "Elo+Att": 0.6141,
+   "Elo+Def": 0.6174,
+   "Elo+Att+Def": 0.6093,
+   "Elo+Att+Def+dElo": 0.6094
+  }
+ },
+ {
+  "test": "FIFA World Cup 2018",
+  "n_train_editions": 81,
+  "n_train_matches": 527,
+  "selected": "Elo+GD",
+  "coef": [
+   0.7,
+   0.323
+  ],
+  "full_coef": [
+   1.055,
+   0.412,
+   0.436,
+   -0.44
+  ],
+  "cv": {
+   "Elo": 0.6196,
+   "Elo+dElo": 0.6141,
+   "Elo+GD": 0.6071,
+   "Elo+Att": 0.6124,
+   "Elo+Def": 0.618,
+   "Elo+Att+Def": 0.6086,
+   "Elo+Att+Def+dElo": 0.6085
+  }
+ },
+ {
+  "test": "FIFA World Cup 2022",
+  "n_train_editions": 90,
+  "n_train_matches": 630,
+  "selected": "Elo+GD",
+  "coef": [
+   0.685,
+   0.341
+  ],
+  "full_coef": [
+   1.054,
+   0.346,
+   0.418,
+   -0.167
+  ],
+  "cv": {
+   "Elo": 0.6167,
+   "Elo+dElo": 0.6088,
+   "Elo+GD": 0.6021,
+   "Elo+Att": 0.6101,
+   "Elo+Def": 0.6134,
+   "Elo+Att+Def": 0.6046,
+   "Elo+Att+Def+dElo": 0.6052
+  }
+ },
+ {
+  "test": "FIFA World Cup 2026",
+  "n_train_editions": 97,
+  "n_train_matches": 711,
+  "selected": "Elo+GD",
+  "coef": [
+   0.721,
+   0.324
+  ],
+  "full_coef": [
+   1.079,
+   0.258,
+   0.387,
+   0.148
+  ],
+  "cv": {
+   "Elo": 0.6082,
+   "Elo+dElo": 0.5989,
+   "Elo+GD": 0.5956,
+   "Elo+Att": 0.6039,
+   "Elo+Def": 0.6031,
+   "Elo+Att+Def": 0.5967,
+   "Elo+Att+Def+dElo": 0.5974
+  }
+ }
+]
